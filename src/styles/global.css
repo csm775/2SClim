@@ -80,8 +80,9 @@ p { margin: 0 0 1em; }
 .lead { font-size: clamp(1.05rem, 1.6vw, 1.25rem); color: var(--muted); max-width: 60ch; }
 .section--dark .lead { color: rgb(255 255 255 / 0.75); }
 .text-gradient {
-  background: linear-gradient(100deg, var(--ice-500), var(--ice-400) 50%, #a5f3fc);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
+  --grad: linear-gradient(100deg, var(--ice-500), var(--ice-400) 50%, #a5f3fc);
+  background: var(--grad);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
 }
 
 /* ============ Boutons ============ */
@@ -150,7 +151,9 @@ p { margin: 0 0 1em; }
 .split-word { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.18em 0 0.08em; margin-top: -0.18em; }
 .split-word > span { display: inline-block; transform: translateY(110%); transition: transform 0.9s var(--ease); transition-delay: calc(var(--i) * 70ms + 150ms); }
 .is-split.is-visible .split-word > span { transform: none; }
-.text-gradient .split-word > span { background: inherit; -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* Titres découpés en mots : chaque mot porte son propre dégradé (Safari/iPhone n'affiche pas le dégradé du parent à travers les mots animés) */
+.is-split .text-gradient { background: none; }
+.text-gradient .split-word > span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

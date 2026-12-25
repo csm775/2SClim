@@ -2,12 +2,26 @@
 import Icon from './Icon.astro';
 import Media from './Media.astro';
 import { site } from '../data/site';
+
+// Flocons : valeurs calculées ici (et non en calc() CSS, mal géré par Safari/iPhone)
+// avec un pseudo-hasard fixe pour que chaque flocon ait sa position, sa taille, sa vitesse et son départ.
+const rand = (n: number) => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
+const flakes = Array.from({ length: 14 }, (_, i) => {
+  const duration = 12 + rand(i + 1) * 12; // 12 à 24 s
+  return {
+    left: (i / 14) * 100 + rand(i + 50) * 6,
+    size: 0.6 + rand(i + 100) * 0.9,
+    duration: duration.toFixed(1),
+    delay: (-rand(i + 150) * duration).toFixed(1), // négatif : déjà en train de tomber au chargement
+    anim: i % 2 ? 'fall-a' : 'fall-b',
+  };
+});
 ---
 <section class="hero">
   <div class="hero__bg" aria-hidden="true">
     <span class="blob blob--1"></span>
     <span class="blob blob--2"></span>
-    <div class="flakes">{Array.from({ length: 14 }).map((_, i) => <span style={`--i:${i}`}>❄</span>)}</div>
+    <div class="flakes">{flakes.map((f) => <span style={`left:${f.left.toFixed(1)}%;font-size:${f.size.toFixed(2)}rem;animation:${f.anim} ${f.duration}s linear ${f.delay}s infinite`}>❄</span>)}</div>
   </div>
 
   <div class="container hero__grid">
@@ -65,8 +79,9 @@ import { site } from '../data/site';
   @keyframes float { to { transform: translate(60px, 40px) scale(1.1); } }
 
   /* Flocons qui tombent doucement */
-  .flakes span { position: absolute; top: -5%; left: calc(var(--i) * 7.3%); color: rgb(255 255 255 / 0.25); font-size: calc(0.6rem + (var(--i) * 0.07rem)); animation: fall calc(14s + var(--i) * 1.3s) linear infinite; animation-delay: calc(var(--i) * -2.1s); }
-  @keyframes fall { to { transform: translate(40px, 115vh) rotate(360deg); } }
+  .flakes span { position: absolute; top: -5%; color: rgb(255 255 255 / 0.25); will-change: transform; }
+  @keyframes fall-a { from { transform: translate(0, 0) rotate(0); } to { transform: translate(40px, 115vh) rotate(360deg); } }
+  @keyframes fall-b { from { transform: translate(0, 0) rotate(0); } to { transform: translate(-30px, 115vh) rotate(-300deg); } }
 
   .hero__grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
   /* Tailles liées à la hauteur d'écran (svh) : tout le hero + le bandeau tiennent sans défiler */
