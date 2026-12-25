@@ -1,0 +1,78 @@
+---
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { faq } from '../data/site';
+// FAQ en données structurées : peut apparaître directement dans Google
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+const uid = Math.random().toString(36).slice(2, 7);
+---
+<section class="section">
+  <div class="container faq">
+    <SectionHead eyebrow="Questions fréquentes" title="Vous vous <span class='text-gradient'>demandez…</span>" lead="Les réponses aux questions qu'on nous pose le plus souvent. Une autre question ? Appelez-nous." />
+    <div class="faq__list" data-faq data-stagger="80">
+      {faq.map((f, i) => (
+        <div class="faq__item">
+          <h3 class="faq__q">
+            <button type="button" aria-expanded="false" aria-controls={`faq-${uid}-${i}`} data-faq-btn>
+              <span>{f.q}</span>
+              <span class="faq__icon"><Icon name="plus" size={20} /></span>
+            </button>
+          </h3>
+          <div class="faq__panel" id={`faq-${uid}-${i}`} role="region">
+            <div class="faq__inner"><p>{f.a}{f.link && <> <a href={f.link.href} class="faq__link">{f.link.text}</a>.</>}</p></div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</section>
+
+<script>
+  // Accordéon : un clic sur la question déplie la réponse juste en dessous (une seule ouverte à la fois)
+  document.querySelectorAll<HTMLElement>('[data-faq]').forEach((list) => {
+    const buttons = list.querySelectorAll<HTMLButtonElement>('[data-faq-btn]');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const open = btn.getAttribute('aria-expanded') === 'true';
+        buttons.forEach((b) => {
+          b.setAttribute('aria-expanded', 'false');
+          b.closest('.faq__item')?.classList.remove('is-open');
+        });
+        if (!open) {
+          btn.setAttribute('aria-expanded', 'true');
+          btn.closest('.faq__item')?.classList.add('is-open');
+        }
+      });
+    });
+  });
+</script>
+
+<style>
+  .faq { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 4rem; align-items: start; }
+  .faq__item { border-bottom: 1px solid var(--line); }
+  .faq__q { margin: 0; font-size: 1.1rem; }
+  .faq__q button {
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem; width: 100%;
+    padding: 1.4rem 0; background: none; border: 0; text-align: left; cursor: pointer;
+    font-family: var(--font-head); font-weight: 700; font-size: inherit; color: var(--ink);
+    transition: color 0.2s;
+  }
+  .faq__q button:hover { color: #0369a1; }
+  .faq__icon { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%; background: var(--ice-100); color: #0369a1; transition: transform 0.4s var(--ease), background 0.3s, color 0.3s; }
+  .is-open .faq__icon { transform: rotate(45deg); background: var(--accent); color: var(--accent-ink); }
+
+  /* Dépliage fluide : la hauteur passe de 0 à "auto" grâce à la grille */
+  .faq__panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.45s var(--ease); }
+  .is-open .faq__panel { grid-template-rows: 1fr; }
+  .faq__inner { overflow: hidden; }
+  .faq__inner p { margin: 0; padding-bottom: 1.4rem; color: var(--muted); opacity: 0; transform: translateY(-8px); transition: opacity 0.35s, transform 0.45s var(--ease); }
+  .is-open .faq__inner p { opacity: 1; transform: none; transition-delay: 0.1s; }
+
+  @media (max-width: 860px) { .faq { grid-template-columns: 1fr; gap: 1rem; } }
+  .faq__link { color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+</style>

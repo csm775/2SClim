@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+---
+<BaseLayout title="Mentions légales" transparentHeader={false}>
+  <section class="section legal">
+    <div class="container">
+      <h1>Mentions légales</h1>
+
+      <h2>Éditeur du site</h2>
+      <p>
+        Samba Sow, entrepreneur individuel (EI), nom commercial {site.name}<br />
+        Activité : frigoriste, activité artisanale réglementée<br />
+        Immatriculé au Registre national des entreprises<br />
+        SIRET : {site.siret}<br />
+        Code APE : 4322B<br />
+        Téléphone : <a href={site.phoneHref}>{site.phone}</a><br />
+        E-mail : <a href={`mailto:${site.email}`}>{site.email}</a><br />
+        Directeur de la publication : Samba Sow
+      </p>
+
+      <h2>Hébergement</h2>
+      <!-- TODO : renseigner l'hébergeur une fois choisi (ex. Netlify, Inc., 512 2nd Street, Suite 200, San Francisco, CA 94107, USA) -->
+      <p>Hébergeur : à compléter (nom, adresse, téléphone)</p>
+
+      <h2>Données personnelles</h2>
+      <p>
+        Les informations envoyées par le formulaire de devis servent uniquement à répondre à votre demande.
+        Elles ne sont ni vendues ni transmises à des tiers. Vous pouvez demander à les consulter, les corriger
+        ou les supprimer en écrivant à <a href={`mailto:${site.email}`}>{site.email}</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .legal { padding-top: calc(var(--header-h) + 4rem); }
+  .legal .container { max-width: 760px; }
+  .legal h1 { font-size: 2.5rem; }
+  .legal h2 { font-size: 1.4rem; margin-top: 2rem; }
+  .legal p { line-height: 1.8; }
+  .legal a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+</style>

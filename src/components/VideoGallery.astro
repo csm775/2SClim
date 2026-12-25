@@ -1,0 +1,80 @@
+---
+import Media from './Media.astro';
+import SectionHead from './SectionHead.astro';
+import Icon from './Icon.astro';
+import { videos } from '../data/site';
+interface Props { showButton?: boolean }
+const { showButton = true } = Astro.props;
+---
+<section class="section section--dark">
+  <div class="container">
+    <SectionHead eyebrow="Réalisations" title="Nos chantiers <span class='text-gradient'>en vidéo</span>" lead="Des interventions réelles, filmées sur le terrain." />
+    <div class="videos" data-carousel>
+      {videos.map((v, i) => (
+        <figure class="video" data-reveal={i === 0 ? 'left' : i === 2 ? 'right' : 'up'} data-delay={String(i * 120)}>
+          <Media type="video" ratio="9 / 14" src={v.src} poster={v.poster} placeholder="Vidéo à venir" alt={v.title} />
+          <figcaption><span>{v.tag}</span>{v.title}</figcaption>
+        </figure>
+      ))}
+    </div>
+    <!-- Navigation du carrousel (mobile / tablette) : flèches + points. Le glisser au doigt marche aussi. -->
+    <div class="vnav" aria-label="Changer de vidéo">
+      <button type="button" class="vnav__btn" data-prev aria-label="Vidéo précédente"><Icon name="arrow" size={20} class="flip" /></button>
+      <div class="vnav__dots">
+        {videos.map((v, i) => <button type="button" class="vnav__dot" data-dot={i} aria-label={`Vidéo ${i + 1} : ${v.title}`} aria-current={i === 0 ? 'true' : undefined} />)}
+      </div>
+      <button type="button" class="vnav__btn" data-next aria-label="Vidéo suivante"><Icon name="arrow" size={20} /></button>
+    </div>
+    {showButton && (
+      <div class="center" data-reveal="up" style="margin-top:3rem">
+        <a href="/realisations" class="btn btn--ghost">Toutes les réalisations →</a>
+      </div>
+    )}
+  </div>
+</section>
+<style>
+  .videos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .video { margin: 0; }
+  .video :global(.media) { transition: transform 0.5s var(--ease); }
+  .video:hover :global(.media) { transform: translateY(-6px); }
+  .video figcaption { margin-top: 1rem; font-family: var(--font-head); font-weight: 700; font-size: 1.1rem; }
+  .video figcaption span { display: block; font-family: var(--font-body); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ice-400); margin-bottom: 0.25rem; }
+  .vnav { display: none; }
+  @media (max-width: 860px) {
+    .videos { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 74%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .videos::-webkit-scrollbar { display: none; }
+    .video { scroll-snap-align: center; }
+    .video:hover :global(.media) { transform: none; }
+    .vnav { display: flex; align-items: center; justify-content: center; gap: 1.25rem; margin-top: 1.25rem; }
+    .vnav__btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; border: 1px solid rgb(255 255 255 / 0.25); background: rgb(255 255 255 / 0.06); color: var(--white); cursor: pointer; transition: background 0.2s, opacity 0.2s; }
+    .vnav__btn:hover { background: rgb(255 255 255 / 0.14); }
+    .vnav__btn:disabled { opacity: 0.35; cursor: default; }
+    .vnav__btn :global(.flip) { transform: scaleX(-1); }
+    .vnav__dots { display: flex; gap: 0.5rem; }
+    .vnav__dot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: rgb(255 255 255 / 0.3); cursor: pointer; transition: width 0.3s var(--ease), background 0.3s; }
+    .vnav__dot[aria-current='true'] { width: 24px; background: var(--ice-400); }
+  }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((track) => {
+    const nav = track.nextElementSibling as HTMLElement;
+    const items = [...track.children] as HTMLElement[];
+    const dots = [...nav.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const prev = nav.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = nav.querySelector<HTMLButtonElement>('[data-next]')!;
+    // vidéo la plus centrée = vidéo active
+    const current = () => {
+      const mid = track.scrollLeft + track.clientWidth / 2;
+      let best = 0, d = Infinity;
+      items.forEach((it, i) => { const c = it.offsetLeft + it.offsetWidth / 2; if (Math.abs(c - mid) < d) { d = Math.abs(c - mid); best = i; } });
+      return best;
+    };
+    const goTo = (i: number) => { const it = items[Math.max(0, Math.min(items.length - 1, i))]; track.scrollTo({ left: it.offsetLeft - (track.clientWidth - it.offsetWidth) / 2, behavior: 'smooth' }); };
+    const update = () => { const c = current(); dots.forEach((d, i) => d.setAttribute('aria-current', String(i === c))); prev.disabled = c === 0; next.disabled = c === items.length - 1; };
+    prev.addEventListener('click', () => goTo(current() - 1));
+    next.addEventListener('click', () => goTo(current() + 1));
+    dots.forEach((d, i) => d.addEventListener('click', () => goTo(i)));
+    let t: number; track.addEventListener('scroll', () => { cancelAnimationFrame(t); t = requestAnimationFrame(update); }, { passive: true });
+    update();
+  });
+</script>

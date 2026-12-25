@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import Audiences from '../components/Audiences.astro';
+import CtaBand from '../components/CtaBand.astro';
+
+const services = [
+  { icon: 'snow', title: 'Climatisation', text: 'Installation, mise en service, entretien et dépannage de climatiseurs mono-split et multi-split.', href: '/climatisation' },
+  { icon: 'fridge', title: 'Froid commercial', text: 'Chambres froides, vitrines réfrigérées : installation, maintenance et dépannage pour les commerces et restaurants.' },
+  { icon: 'drop', title: "Groupes d'eau glacée", text: "Maintenance et dépannage de groupes d'eau glacée pour les bâtiments tertiaires." },
+  { icon: 'wrench', title: "Contrats d'entretien", text: "Une visite planifiée chaque année : vos équipements durent plus longtemps et consomment moins." },
+  { icon: 'drop', title: "Ballon d'eau chaude", text: "Remplacement de ballon d'eau chaude pour les particuliers." },
+  { icon: 'alert', title: 'Dépannage', text: "Panne, fuite, code erreur : diagnostic et réparation sur tout type d'équipement frigorifique." },
+];
+---
+<BaseLayout title="Nos services" description="Climatisation, froid commercial, groupes d'eau glacée, contrats d'entretien et ballons d'eau chaude en Île-de-France.">
+  <PageHero eyebrow="Services" title="Tout le froid, <span class='text-gradient'>un seul interlocuteur</span>" lead="Installation, dépannage et maintenance sur tout type d'équipement frigorifique, pour les particuliers et les professionnels." />
+  <section class="section">
+    <div class="container grid" data-stagger="100">
+      {services.map((s) => (
+        <article class="card svc" data-tilt>
+          <span class="svc__icon"><Icon name={s.icon} size={28} /></span>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+          {s.href && <a href={s.href} class="svc__link">En savoir plus <Icon name="arrow" size={18} /></a>}
+        </article>
+      ))}
+    </div>
+  </section>
+  <Audiences />
+  <CtaBand />
+</BaseLayout>
+<style>
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  .svc__icon { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 16px; background: var(--ice-100); color: #0369a1; margin-bottom: 1.25rem; }
+  .svc p { color: var(--muted); }
+  .svc__link { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 700; color: var(--accent-text); }
+  .svc__link :global(svg) { transition: transform 0.3s var(--ease); }
+  .svc__link:hover :global(svg) { transform: translateX(4px); }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+</style>

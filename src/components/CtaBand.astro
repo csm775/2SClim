@@ -1,0 +1,29 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+---
+<section class="section cta-wrap">
+  <div class="container">
+    <div class="cta" data-reveal="zoom">
+      <div class="cta__glow" aria-hidden="true"></div>
+      <h2 data-split>Un projet, une panne, un contrat d'entretien ?</h2>
+      <p class="lead" data-reveal="up" data-delay="300">
+        Pour une panne urgente, appelez-nous directement. Pour un projet, décrivez-nous votre besoin : vous recevez un devis clair.
+      </p>
+      <div class="btn-row" data-reveal="up" data-delay="450">
+        <a href={site.phoneHref} class="btn btn--green btn--lg" data-magnetic><Icon name="phone" /> {site.phone}</a>
+        <a href="/contact" class="btn btn--lg">Demander un devis <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .cta-wrap { padding-top: 0; }
+  .cta { position: relative; overflow: hidden; text-align: center; padding: clamp(3rem, 7vw, 6rem) clamp(1.5rem, 5vw, 5rem); border-radius: 36px; background: linear-gradient(135deg, var(--navy-900), var(--navy-800)); color: var(--white); }
+  .cta__glow { position: absolute; inset: -50%; background: conic-gradient(from 0deg, transparent, rgb(56 189 248 / 0.25), transparent 30%); animation: spin 12s linear infinite; }
+  @keyframes spin { to { transform: rotate(1turn); } }
+  .cta > :not(.cta__glow) { position: relative; }
+  .cta h2 { max-width: 20ch; margin-inline: auto; }
+  .cta .lead { color: rgb(255 255 255 / 0.75); margin: 0 auto 2rem; }
+  .cta .btn-row { justify-content: center; }
+</style>

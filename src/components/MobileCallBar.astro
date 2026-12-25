@@ -1,0 +1,33 @@
+---
+/** Barre fixe en bas de l'écran sur mobile : appeler / devis toujours à portée de pouce. */
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+---
+<div class="callbar" data-callbar>
+  <a href={site.phoneHref} class="callbar__call"><Icon name="phone" size={20} /> Appeler</a>
+  <a href="/contact" class="callbar__quote"><Icon name="file" size={20} /> Devis gratuit</a>
+</div>
+
+<script>
+  // Apparaît après le hero pour ne pas doubler les boutons visibles
+  const bar = document.querySelector<HTMLElement>('[data-callbar]')!;
+  const onScroll = () => bar.classList.toggle('is-visible', window.scrollY > window.innerHeight * 0.5);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+</script>
+
+<style>
+  .callbar { display: none; }
+  @media (max-width: 800px) {
+    .callbar {
+      position: fixed; left: 0.75rem; right: 0.75rem; bottom: calc(0.75rem + env(safe-area-inset-bottom)); z-index: 40;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.5rem;
+      background: rgb(6 18 36 / 0.92); backdrop-filter: blur(12px); border-radius: 14px; box-shadow: var(--shadow-lg);
+      transform: translateY(150%); transition: transform 0.5s var(--ease);
+    }
+    .callbar.is-visible { transform: none; }
+    .callbar a { display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem; border-radius: 10px; font-weight: 700; color: var(--white); }
+    .callbar__call { background: var(--brand-green); }
+    .callbar__quote { background: var(--accent); color: var(--accent-ink) !important; }
+  }
+</style>

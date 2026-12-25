@@ -1,0 +1,18 @@
+---
+/** Bandeau défilant en continu. */
+interface Props { items: string[] }
+const { items } = Astro.props;
+const row = [...items, ...items];
+---
+<div class="marquee" aria-hidden="true">
+  <div class="marquee__track">
+    {row.map((t) => <span>{t}<i>❄</i></span>)}
+  </div>
+</div>
+<style>
+  .marquee { overflow: hidden; background: var(--ice-500); color: var(--navy-950); padding: 1.1rem 0; transform: rotate(-1.2deg) scale(1.02); margin-top: -1.5rem; position: relative; z-index: 2; }
+  .marquee__track { display: flex; width: max-content; animation: marquee 35s linear infinite; }
+  .marquee span { display: flex; align-items: center; gap: 2rem; padding-right: 2rem; font-family: var(--font-head); font-weight: 800; font-size: 1.15rem; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; }
+  .marquee i { font-style: normal; opacity: 0.6; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+</style>

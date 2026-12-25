@@ -1,0 +1,64 @@
+---
+/**
+ * Image ou vidéo. Tant que `src` est vide, affiche un emplacement stylisé
+ * avec une étiquette qui dit quelle photo/vidéo mettre ici.
+ */
+import Icon from './Icon.astro';
+interface Props {
+  src?: string;
+  alt?: string;
+  /** Texte affiché sur l'emplacement vide : ce qu'il faudra y mettre */
+  placeholder?: string;
+  type?: 'image' | 'video';
+  poster?: string;
+  ratio?: string;
+  class?: string;
+  eager?: boolean;
+}
+const { src, alt = '', placeholder = 'Photo à venir', type = 'image', poster, ratio = '4 / 3', class: className, eager = false } = Astro.props;
+---
+<div class:list={['media', className]} style={`aspect-ratio:${ratio}`}>
+  {src ? (
+    type === 'video' ? (
+      // Vidéo d'ambiance : en boucle, muette, sans commandes. Lancée seulement quand elle est visible (script plus bas).
+      <video src={src} poster={poster || undefined} muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback aria-label={alt} data-ambient />
+    ) : (
+      <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    )
+  ) : (
+    <div class="media__ph" role="img" aria-label={alt || placeholder}>
+      <Icon name={type === 'video' ? 'play' : 'snow'} size={type === 'video' ? 30 : 40} />
+      <span>{placeholder}</span>
+    </div>
+  )}
+</div>
+<style>
+  .media { position: relative; overflow: hidden; border-radius: var(--radius-lg); background: var(--navy-800); }
+  .media img, .media video { width: 100%; height: 100%; object-fit: cover; }
+  .media__ph {
+    position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.75rem; padding: 1.5rem; text-align: center;
+    color: rgb(255 255 255 / 0.7); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em;
+    background:
+      radial-gradient(circle at 25% 20%, rgb(56 189 248 / 0.35), transparent 55%),
+      radial-gradient(circle at 80% 85%, rgb(var(--accent-rgb) / 0.18), transparent 50%),
+      linear-gradient(135deg, var(--navy-800), var(--navy-950));
+  }
+  .media__ph :global(svg) { color: var(--ice-400); }
+  .media__ph span { border: 1px dashed rgb(255 255 255 / 0.3); padding: 0.35rem 0.8rem; border-radius: 999px; }
+  .media video[data-ambient] { pointer-events: none; }
+</style>
+<script>
+  // Lit les vidéos en boucle quand elles entrent à l'écran, les met en pause quand elles en sortent
+  // (économise la batterie et les données). Si l'utilisateur préfère réduire les animations, on garde l'image d'aperçu.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const vids = document.querySelectorAll<HTMLVideoElement>('video[data-ambient]');
+  if (!reduce && vids.length) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const v = e.target as HTMLVideoElement;
+        if (e.isIntersecting) { v.muted = true; v.play().catch(() => {}); } else v.pause();
+      }
+    }, { threshold: 0.25 });
+    vids.forEach((v) => io.observe(v));
+  }
+</script>

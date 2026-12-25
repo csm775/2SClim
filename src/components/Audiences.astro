@@ -1,0 +1,50 @@
+---
+import Icon from './Icon.astro';
+import Media from './Media.astro';
+import SectionHead from './SectionHead.astro';
+---
+<section class="section section--tint">
+  <div class="container">
+    <SectionHead center eyebrow="Pour qui ?" title="Pour les particuliers <span class='text-gradient'>et les professionnels</span>" />
+    <div class="aud">
+      <article class="aud__card" data-reveal="left">
+        <Media ratio="16 / 10" src="/images/chantiers/particuliers-clim-murale.webp" placeholder="Photo : clim murale dans une chambre / un salon" alt="Entretien d'une climatisation murale chez un particulier" />
+        <div class="aud__body">
+          <span class="aud__tag"><Icon name="home" size={18} /> Particuliers</span>
+          <h3>Le confort chez vous, été comme hiver</h3>
+          <ul class="check-list">
+            <li>Climatisation d'une chambre, d'un salon ou de toute la maison</li>
+            <li>Entretien des climatisations réversibles</li>
+            <li>Remplacement de ballon d'eau chaude</li>
+          </ul>
+          <a href="/contact" class="btn">Prendre rendez-vous</a>
+        </div>
+      </article>
+      <article class="aud__card" data-reveal="right" data-delay="150">
+        <Media ratio="16 / 10" src="/images/chantiers/pros-creche.webp" placeholder="Photo : chantier pro (bureaux, crèche, commerce)" alt="Chantier de climatisation dans une crèche" />
+        <div class="aud__body">
+          <span class="aud__tag aud__tag--pro"><Icon name="building" size={18} /> Professionnels</span>
+          <h3>Des locaux agréables, des équipements suivis</h3>
+          <ul class="check-list">
+            <li>Bureaux, commerces, crèches, restaurants</li>
+            <li>Installation et contrats de maintenance</li>
+            <li>Froid commercial (chambres froides, vitrines) et groupes d'eau glacée</li>
+          </ul>
+          <a href="/services" class="btn btn--outline">Tous nos services</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+<style>
+  .aud { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .aud__card { background: var(--white); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+  .aud__card :global(.media) { border-radius: 0; }
+  .aud__card :global(.media img) { transition: transform 1.2s var(--ease); }
+  .aud__card:hover :global(.media img) { transform: scale(1.06); }
+  .aud__body { padding: 2rem; display: flex; flex-direction: column; align-items: flex-start; flex: 1; }
+  .aud__body .check-list { flex: 1; }
+  .aud__tag { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.85rem; border-radius: 999px; background: var(--ice-100); color: #0369a1; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
+  .aud__tag--pro { background: var(--accent-soft); color: var(--accent-text); }
+  @media (max-width: 860px) { .aud { grid-template-columns: 1fr; } }
+</style>

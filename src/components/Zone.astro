@@ -1,0 +1,85 @@
+---
+/**
+ * Zone d'intervention : carte de l'Île-de-France avec les 8 départements.
+ * Contours : src/data/idf-map.json (généré depuis france-geojson, données IGN/INSEE simplifiées).
+ * Les petits départements (Paris + petite couronne) ont une étiquette reliée par un trait.
+ */
+import map from '../data/idf-map.json';
+
+// x, y : position du numéro ; end : point où s'arrête le trait de rappel (sous ou à côté du nom)
+type Label = { x: number; y: number; line?: boolean; end?: [number, number] };
+// Position des étiquettes (coordonnées de la carte, 600 de large)
+const labels: Record<string, Label> = {
+  '95': { x: 195, y: 58 },
+  '78': { x: 105, y: 215 },
+  '91': { x: 222, y: 335 },
+  '77': { x: 455, y: 300 },
+  '75': { x: 262, y: -12, line: true, end: [262, 24] },
+  '93': { x: 385, y: 92, line: true, end: [345, 126] },
+  '94': { x: 385, y: 200, line: true, end: [318, 210] },
+  '92': { x: 118, y: 128, line: true, end: [165, 160] },
+};
+const small = ['75', '92', '93', '94'];
+const deps = map.deps.map((d) => ({ ...d, label: labels[d.code], small: small.includes(d.code) }))
+  // les grands départements d'abord, pour que les petits (dessinés après) gardent leurs contours visibles
+  .sort((a, b) => Number(a.small) - Number(b.small));
+const top = -40; // marge au-dessus de la carte pour l'étiquette de Paris
+---
+<section class="section section--tint zone-section">
+  <div class="container zone">
+    <div>
+      <p class="eyebrow" data-reveal="fade">Zone d'intervention</p>
+      <h2 data-split>Partout en Île-de-France</h2>
+      <p class="lead" data-reveal="left" data-delay="200">
+        Nous nous déplaçons dans toute la région, chez les particuliers comme dans les locaux professionnels.
+      </p>
+    </div>
+
+    <figure class="idf" data-reveal="zoom" data-delay="150">
+      <svg viewBox={`0 ${top} ${map.width} ${map.height - top}`} role="img" aria-labelledby="idf-title">
+        <title id="idf-title">Carte des 8 départements d'Île-de-France où intervient 2SClim</title>
+        <g class="idf__shapes">
+          {deps.map((d) => <path d={d.d} class:list={['idf__dep', { 'idf__dep--small': d.small }]} data-dep={d.code} />)}
+        </g>
+        <g class="idf__labels" aria-hidden="true">
+          {deps.map((d) => (
+            <g class="idf__label" data-dep={d.code}>
+              {d.label.line && (
+                <>
+                  <line x1={d.c[0]} y1={d.c[1]} x2={d.label.end![0]} y2={d.label.end![1]} class="idf__leader" />
+                  <circle cx={d.c[0]} cy={d.c[1]} r="3.5" class="idf__dot" />
+                </>
+              )}
+              <text x={d.label.x} y={d.label.y} text-anchor="middle">
+                <tspan class="idf__num" x={d.label.x}>{d.code}</tspan>
+                <tspan class="idf__name" x={d.label.x} dy="1.3em">{d.name}</tspan>
+              </text>
+            </g>
+          ))}
+        </g>
+      </svg>
+      <figcaption class="sr-only">
+        Paris (75), Seine-et-Marne (77), Yvelines (78), Essonne (91), Hauts-de-Seine (92),
+        Seine-Saint-Denis (93), Val-de-Marne (94), Val-d'Oise (95).
+      </figcaption>
+    </figure>
+  </div>
+</section>
+<style>
+  .zone-section { padding-block: clamp(2.5rem, 5vw, 4rem); }
+  .zone { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; align-items: center; }
+  .zone h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
+  .idf { margin: 0; width: 100%; max-width: 420px; justify-self: center; }
+  .idf svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .idf__dep { fill: var(--white); stroke: #9cc3ea; stroke-width: 1.4; stroke-linejoin: round; transition: fill 0.3s, stroke 0.3s; }
+  .idf__dep--small { fill: var(--accent-soft); stroke: var(--brand-blue); stroke-width: 1.2; }
+  .idf__dep:hover { fill: #d4e6fa; stroke: var(--brand-blue); }
+  .idf__labels { pointer-events: none; }
+  .idf__num { font-family: var(--font-head); font-weight: 800; font-size: 30px; fill: var(--brand-blue); }
+  .idf__name { font-family: var(--font-body); font-weight: 600; font-size: 19px; fill: var(--ink); }
+  .idf__label text { paint-order: stroke; stroke: var(--ice-50); stroke-width: 4px; stroke-linejoin: round; }
+  .idf__leader { stroke: var(--brand-blue); stroke-width: 1.2; stroke-dasharray: 3 3; }
+  .idf__dot { fill: var(--brand-blue); stroke: var(--white); stroke-width: 1.5; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 860px) { .zone { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } .idf { max-width: 380px; } }
+</style>

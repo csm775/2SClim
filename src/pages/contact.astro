@@ -1,0 +1,139 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+
+// Envoi du formulaire : FormSubmit (https://formsubmit.co) transmet chaque demande par e-mail
+// à l'adresse du site (site.email, la même que dans les mentions légales).
+// La 1re demande envoyée déclenche un e-mail « Activate Form » à cette adresse : il faut cliquer sur le lien une fois.
+const formAction = `https://formsubmit.co/${site.email}`;
+const formAjax = `https://formsubmit.co/ajax/${site.email}`;
+const thanksUrl = new URL('/merci', Astro.site).toString();
+---
+<BaseLayout title="Contact & devis gratuit" description="Demandez un devis gratuit ou un dépannage de climatisation en Île-de-France. Réponse rapide.">
+  <PageHero eyebrow="Contact" title="Parlons de <span class='text-gradient'>votre projet</span>" lead="Décrivez votre besoin en quelques lignes : on vous rappelle pour en parler et vous envoyer un devis clair." />
+
+  <section class="section">
+    <div class="container contact">
+      <aside class="contact__side" data-reveal="left">
+        <a href={site.phoneHref} class="contact__urgent">
+          <span class="pulse-dot"></span>
+          <span><small>Une panne ? Appelez directement</small><strong>{site.phone}</strong></span>
+        </a>
+        <ul class="contact__list">
+          <li><Icon name="mail" /><div><small>E-mail</small><a href={`mailto:${site.email}`}>{site.email}</a></div></li>
+          <li><Icon name="map" /><div><small>Zone</small>Toute l'{site.zone}</div></li>
+          {site.hours && <li><Icon name="clock" /><div><small>Horaires</small>{site.hours}</div></li>}
+          <li><Icon name="shield" /><div><small>Habilitation</small>Attestation de capacité fluides frigorigènes</div></li>
+        </ul>
+      </aside>
+
+      <!-- Les demandes arrivent par e-mail à site.email via FormSubmit (voir le haut du fichier) -->
+      <form class="form card" name="contact" method="POST" action={formAction} data-ajax={formAjax} data-contact-form data-reveal="right">
+        <input type="hidden" name="_subject" value="Nouvelle demande depuis le site 2SClim" />
+        <input type="hidden" name="_template" value="table" />
+        <input type="hidden" name="_captcha" value="false" />
+        <input type="hidden" name="_next" value={thanksUrl} />
+        <!-- piège à robots : un humain ne voit pas ce champ -->
+        <p class="sr-only"><label>Ne pas remplir <input name="_honey" tabindex="-1" autocomplete="off" /></label></p>
+
+        <fieldset class="form__types">
+          <legend>Votre besoin</legend>
+          {['Installation', 'Dépannage', 'Entretien', 'Autre'].map((t, i) => (
+            <label class="chip"><input type="radio" name="besoin" value={t} checked={i === 0} /><span>{t}</span></label>
+          ))}
+        </fieldset>
+
+        <div class="form__grid">
+          <label class="field field--full"><span>Équipement concerné</span>
+            <select name="equipement">
+              <option>Climatisation</option>
+              <option>Chambre froide ou froid commercial</option>
+              <option>Groupe d'eau glacée</option>
+              <option>Ballon d'eau chaude</option>
+              <option>Autre équipement</option>
+            </select>
+          </label>
+          <label class="field"><span>Nom *</span><input name="nom" required autocomplete="name" /></label>
+          <label class="field"><span>Téléphone *</span><input name="telephone" type="tel" required autocomplete="tel" inputmode="tel" /></label>
+          <label class="field"><span>E-mail</span><input name="email" type="email" autocomplete="email" /></label>
+          <label class="field"><span>Code postal *</span><input name="code_postal" required inputmode="numeric" pattern="[0-9]{5}" autocomplete="postal-code" /></label>
+          <label class="field field--full"><span>Vous êtes</span>
+            <select name="profil"><option>Particulier</option><option>Professionnel</option></select>
+          </label>
+          <label class="field field--full"><span>Votre message</span><textarea name="message" rows="5" placeholder="Ex. : climatiser un salon de 30 m² et une chambre, appartement au 3e étage…"></textarea></label>
+        </div>
+
+        <button type="submit" class="btn btn--lg form__submit" data-magnetic><span data-label>Envoyer ma demande</span> <Icon name="arrow" /></button>
+        <p class="form__error" role="alert" hidden>
+          L'envoi n'a pas fonctionné. Réessayez dans un instant ou appelez-nous au <a href={site.phoneHref}>{site.phone}</a>.
+        </p>
+        <p class="form__note">Vos informations servent uniquement à vous recontacter au sujet de votre demande.</p>
+      </form>
+    </div>
+  </section>
+</BaseLayout>
+<script>
+  // Envoi sans quitter la page, puis redirection vers /merci. Sans JavaScript, le formulaire s'envoie normalement.
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (form) {
+    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const label = btn.querySelector<HTMLElement>('[data-label]')!;
+    const error = form.querySelector<HTMLElement>('.form__error')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      error.hidden = true;
+      btn.disabled = true;
+      label.textContent = 'Envoi en cours…';
+      try {
+        const data = Object.fromEntries(new FormData(form).entries());
+        const res = await fetch(form.dataset.ajax!, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(data),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || String(json.success) !== 'true') throw new Error(json.message || 'Envoi refusé');
+        window.location.href = '/merci';
+      } catch (err) {
+        console.error('Formulaire de contact :', err);
+        error.hidden = false;
+        btn.disabled = false;
+        label.textContent = 'Envoyer ma demande';
+      }
+    });
+  }
+</script>
+<style>
+  .contact { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 3rem; align-items: start; }
+  .contact__urgent { display: flex; align-items: center; gap: 1rem; padding: 1.5rem; border-radius: var(--radius); background: var(--navy-900); color: var(--white); margin-bottom: 2rem; transition: transform 0.4s var(--ease); }
+  .contact__urgent:hover { transform: translateY(-4px); }
+  .contact__urgent small { display: block; opacity: 0.7; font-size: 0.85rem; }
+  .contact__urgent strong { font-family: var(--font-head); font-size: 1.6rem; }
+  .contact__list { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.25rem; }
+  .contact__list li { display: flex; gap: 1rem; }
+  .contact__list :global(svg) { color: var(--ice-500); flex: none; margin-top: 4px; }
+  .contact__list small { display: block; color: var(--muted); font-size: 0.8rem; }
+
+  .form { padding: clamp(1.5rem, 4vw, 2.5rem); }
+  .form:hover { transform: none; }
+  .form__types { border: 0; padding: 0; margin: 0 0 1.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .form__types legend { font-weight: 700; margin-bottom: 0.75rem; }
+  .chip input { position: absolute; opacity: 0; }
+  .chip span { display: inline-block; padding: 0.6rem 1.1rem; border-radius: 999px; border: 1.5px solid var(--line); font-weight: 600; cursor: pointer; transition: all 0.25s; }
+  .chip input:checked + span { background: var(--navy-900); border-color: var(--navy-900); color: var(--white); }
+  .chip input:focus-visible + span { outline: 3px solid var(--ice-500); outline-offset: 2px; }
+  .form__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .field { display: grid; gap: 0.4rem; font-size: 0.9rem; font-weight: 600; }
+  .field--full { grid-column: 1 / -1; }
+  .field input, .field select, .field textarea { width: 100%; padding: 0.9rem 1rem; border: 1.5px solid var(--line); border-radius: 12px; background: var(--ice-50); font-weight: 400; transition: border-color 0.2s, background 0.2s, box-shadow 0.2s; }
+  .field :is(input, select, textarea):focus { outline: none; border-color: var(--ice-500); background: var(--white); box-shadow: 0 0 0 4px rgb(56 189 248 / 0.15); }
+  .form__submit { width: 100%; margin-top: 1.5rem; }
+  .form__error { margin: 1rem 0 0; padding: 0.8rem 1rem; border-radius: 10px; background: #fde8e8; color: #9b1c1c; font-size: 0.9rem; text-align: center; }
+  .form__error a { font-weight: 700; color: inherit; text-decoration: underline; }
+  .form__submit:disabled { opacity: 0.7; cursor: wait; }
+  .form__note { margin: 1rem 0 0; font-size: 0.8rem; color: var(--muted); text-align: center; }
+  @media (max-width: 860px) { .contact { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .form__grid { grid-template-columns: 1fr; } }
+</style>

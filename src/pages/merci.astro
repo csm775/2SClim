@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+---
+<BaseLayout title="Merci">
+  <PageHero eyebrow="Demande envoyée" title="Merci, <span class='text-gradient'>c'est bien reçu</span> !" lead="Nous revenons vers vous rapidement. Si c'est urgent, appelez-nous directement.">
+    <div class="btn-row" data-reveal="up" data-delay="500">
+      <a href={site.phoneHref} class="btn btn--green btn--lg"><Icon name="phone" /> {site.phone}</a>
+      <a href="/" class="btn btn--ghost btn--lg">Retour à l'accueil</a>
+    </div>
+  </PageHero>
+</BaseLayout>

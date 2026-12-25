@@ -1,0 +1,42 @@
+---
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { climServices } from '../data/site';
+---
+<section class="section" id="services">
+  <div class="container">
+    <SectionHead
+      eyebrow="Nos services"
+      title="La climatisation, <span class='text-gradient'>de la pose à l'entretien</span>"
+      lead="Un seul interlocuteur suit votre équipement sur toute sa durée de vie. Nous détenons l'attestation de capacité pour la manipulation des fluides frigorigènes."
+    />
+    <div class="services" data-stagger="120">
+      {climServices.map((s, i) => (
+        <article class="card service" data-tilt>
+          <span class="service__num">0{i + 1}</span>
+          <span class="service__icon"><Icon name={s.icon} size={28} /></span>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </article>
+      ))}
+    </div>
+    <div class="center" data-reveal="up" style="margin-top:3rem">
+      <a href="/climatisation" class="btn btn--outline">Tout savoir sur nos services climatisation →</a>
+    </div>
+  </div>
+</section>
+<style>
+  .services { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+  .service { position: relative; overflow: hidden; }
+  .service::before { /* halo qui suit la souris */
+    content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.4s;
+    background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgb(56 189 248 / 0.12), transparent 60%);
+  }
+  .service:hover::before { opacity: 1; }
+  .service__num { position: absolute; top: 1.25rem; right: 1.5rem; font-family: var(--font-head); font-weight: 800; font-size: 2.5rem; color: var(--ice-100); line-height: 1; }
+  .service__icon { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 16px; background: var(--navy-900); color: var(--ice-400); margin-bottom: 1.5rem; transition: transform 0.5s var(--ease), background 0.3s; }
+  .service:hover .service__icon { transform: rotate(-8deg) scale(1.08); background: var(--accent); color: var(--accent-ink); }
+  .service p { color: var(--muted); margin: 0; }
+  @media (max-width: 1000px) { .services { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .services { grid-template-columns: 1fr; } }
+</style>

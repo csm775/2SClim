@@ -1,0 +1,30 @@
+---
+/** S'affiche uniquement quand de vrais avis sont renseignés dans src/data/site.ts */
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { testimonials } from '../data/site';
+---
+{testimonials.length > 0 && (
+  <section class="section">
+    <div class="container">
+      <SectionHead center eyebrow="Avis clients" title="Ils nous ont fait <span class='text-gradient'>confiance</span>" />
+      <div class="reviews" data-stagger="120">
+        {testimonials.map((t) => (
+          <blockquote class="card review">
+            <div class="review__stars" aria-label={`${t.rating} sur 5`}>
+              {Array.from({ length: t.rating }).map(() => <Icon name="star" size={18} />)}
+            </div>
+            <p>« {t.text} »</p>
+            <footer><strong>{t.name}</strong> · {t.city}</footer>
+          </blockquote>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+<style>
+  .reviews { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+  .review { margin: 0; }
+  .review__stars { display: flex; gap: 2px; color: #f59e0b; margin-bottom: 1rem; }
+  .review footer { color: var(--muted); font-size: 0.9rem; }
+</style>

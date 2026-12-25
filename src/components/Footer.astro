@@ -1,0 +1,52 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { nav, site } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="container footer__grid">
+    <div>
+      <Logo light />
+      <p class="footer__tagline">Installation, dépannage et maintenance sur tout type d'équipement frigorifique.</p>
+      <a href={site.phoneHref} class="btn btn--green"><Icon name="phone" /> {site.phone}</a>
+    </div>
+    <div>
+      <h3>Contact</h3>
+      <ul>
+        <li><Icon name="phone" size={18} /><a href={site.phoneHref}>{site.phone}</a></li>
+        <li><Icon name="mail" size={18} /><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><Icon name="map" size={18} />Déplacement en {site.zone}</li>
+        {site.hours && <li><Icon name="clock" size={18} />{site.hours}</li>}
+      </ul>
+    </div>
+    <div>
+      <h3>Le site</h3>
+      <ul>
+        {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        <li><a href="/mentions-legales">Mentions légales</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container footer__bottom">
+    <span>© {year} {site.name} · Frigoriste en {site.zone}</span>
+    <span>Attestation de capacité fluides frigorigènes</span>
+  </div>
+</footer>
+
+<style>
+  .footer { background: var(--navy-950); color: rgb(255 255 255 / 0.75); padding: 5rem 0 2rem; }
+  .footer__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 3rem; }
+  .footer__tagline { margin: 1.25rem 0 1.5rem; max-width: 34ch; }
+  .footer h3 { color: var(--white); font-size: 1rem; margin-bottom: 1.25rem; }
+  .footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+  .footer li { display: flex; align-items: center; gap: 0.6rem; }
+  .footer li :global(svg) { color: var(--ice-500); }
+  .footer ul a { transition: color 0.2s; }
+  .footer ul a:hover { color: var(--ice-400); }
+  .footer__bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid rgb(255 255 255 / 0.1); font-size: 0.875rem; }
+  @media (max-width: 800px) {
+    .footer__grid { grid-template-columns: 1fr; }
+    .footer { padding-bottom: 6.5rem; } /* place pour la barre d'appel mobile */
+  }
+</style>

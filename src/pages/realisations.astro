@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import VideoGallery from '../components/VideoGallery.astro';
+import Media from '../components/Media.astro';
+import CtaBand from '../components/CtaBand.astro';
+// Photos de chantiers 2SClim (/public/images/chantiers/). Idéalement, ajouter des avant / après.
+const photos = [
+  { src: '/images/chantiers/chantier-creche-1.webp', alt: 'Climatisation murale posée dans une crèche' },
+  { src: '/images/chantiers/chantier-pro-monosplit.webp', alt: 'Unité intérieure mono-split dans des locaux professionnels' },
+  { src: '/images/chantiers/chantier-goulotte-toit.webp', alt: 'Liaisons frigorifiques en goulotte sur une toiture' },
+  { src: '/images/chantiers/chantier-ballon.webp', alt: "Ballon d'eau chaude remplacé" },
+  { src: '/images/chantiers/chantier-creche-2.webp', alt: 'Unité murale et goulotte dans une crèche' },
+  { src: '/images/chantiers/chantier-entretien-filtres.webp', alt: "Filtres d'une climatisation pendant l'entretien" },
+];
+---
+<BaseLayout title="Nos réalisations" description="Chantiers de climatisation et de froid réalisés par 2SClim en Île-de-France : crèches, logements, commerces.">
+  <PageHero eyebrow="Réalisations" title="Nos chantiers, <span class='text-gradient'>en images</span>" lead="Quelques interventions récentes chez nos clients particuliers et professionnels." />
+  <VideoGallery showButton={false} />
+  <section class="section">
+    <div class="container">
+      <div class="gallery" data-stagger="90">
+        {photos.map((p, i) => (
+          <div data-reveal="zoom"><Media src={p.src} alt={p.alt} ratio={i % 3 === 0 ? '4 / 5' : '4 / 3'} placeholder="Photo de chantier à venir" /></div>
+        ))}
+      </div>
+    </div>
+  </section>
+  <CtaBand />
+</BaseLayout>
+<style>
+  .gallery { columns: 3 280px; column-gap: 1.25rem; }
+  .gallery > div { break-inside: avoid; margin-bottom: 1.25rem; }
+</style>

@@ -1,0 +1,39 @@
+---
+import Icon from './Icon.astro';
+import Media from './Media.astro';
+import { site } from '../data/site';
+---
+<section class="section section--dark emergency">
+  <div class="container emergency__grid">
+    <div data-reveal="left">
+      <Media ratio="1 / 1" src="/images/chantiers/depannage-unite-exterieure.webp" placeholder="Photo : diagnostic d'une unité extérieure" alt="Unité extérieure de climatisation Toshiba" />
+    </div>
+    <div>
+      <p class="eyebrow" data-reveal="fade">Dépannage</p>
+      <h2 data-split>Une panne de climatisation ?</h2>
+      <p class="lead" data-reveal="right" data-delay="200">
+        Appelez-nous : on vous dit quoi vérifier et on organise l'intervention.
+        Diagnostic, recherche de fuite, remplacement de pièces, remise en route.
+      </p>
+      <ul class="check-list" data-stagger="100">
+        <li>Toutes marques, mono-split et multi-split</li>
+        <li>Particuliers, commerces, bureaux et bâtiments publics</li>
+        <li>Intervention en urgence sur demande</li>
+      </ul>
+      <div data-reveal="up">
+        <a href={site.phoneHref} class="btn btn--red btn--lg emergency__call" data-magnetic>
+          <span class="ring"><Icon name="phone" /></span> Appeler le {site.phone}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .emergency { overflow: hidden; }
+  .emergency::before { content: ''; position: absolute; width: 700px; height: 700px; right: -250px; top: -250px; border-radius: 50%; background: radial-gradient(circle, rgb(227 20 27 / 0.16), transparent 65%); }
+  .emergency__grid { position: relative; display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .emergency .check-list li { color: rgb(255 255 255 / 0.9); }
+  .ring { display: inline-grid; animation: ring 2.4s ease-in-out infinite; }
+  @keyframes ring { 0%, 60%, 100% { transform: rotate(0); } 65%, 75%, 85% { transform: rotate(-15deg); } 70%, 80%, 90% { transform: rotate(15deg); } }
+  @media (max-width: 900px) { .emergency__grid { grid-template-columns: 1fr; } .emergency__grid > :first-child { order: 2; } }
+</style>

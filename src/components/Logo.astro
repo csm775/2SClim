@@ -1,0 +1,27 @@
+---
+/**
+ * Logo 2SClim : emblème (bouclier) en image + nom en texte, pour rester net
+ * et lisible sur fond sombre (header transparent, footer) comme sur fond clair.
+ * Fichiers : /public/images/brand/ (emblem.webp/png découpés depuis logo-2sclim-original.jpg).
+ * TODO : remplacer par la version vectorielle (SVG) si le client la fournit.
+ */
+interface Props { light?: boolean }
+const { light = false } = Astro.props;
+---
+<a href="/" class:list={['logo', { 'logo--light': light }]} aria-label="2SClim, retour à l'accueil">
+  <picture class="logo__mark">
+    <source srcset="/images/brand/emblem.webp" type="image/webp" />
+    <img src="/images/brand/emblem.png" alt="" width="274" height="256" decoding="async" />
+  </picture>
+  <span class="logo__text">2S<strong>Clim</strong></span>
+</a>
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 0.55rem; font-family: var(--font-head); font-size: 1.5rem; font-weight: 800; color: #0d2350; letter-spacing: -0.03em; line-height: 1; }
+  .logo strong { font-weight: 700; color: #1a6dc4; }
+  .logo--light { color: var(--white); }
+  .logo--light strong { color: var(--ice-500); }
+  .logo__mark { display: block; flex: none; width: 44px; transition: transform 0.6s var(--ease); }
+  .logo__mark img { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.18)); }
+  .logo:hover .logo__mark { transform: translateY(-2px) scale(1.05); }
+  @media (max-width: 560px) { .logo { font-size: 1.3rem; } .logo__mark { width: 38px; } }
+</style>

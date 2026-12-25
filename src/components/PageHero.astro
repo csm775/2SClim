@@ -1,0 +1,21 @@
+---
+/** En-tête des pages intérieures */
+interface Props { eyebrow?: string; title: string; lead?: string }
+const { eyebrow, title, lead } = Astro.props;
+---
+<section class="page-hero">
+  <div class="page-hero__blob" aria-hidden="true"></div>
+  <div class="container">
+    {eyebrow && <p class="eyebrow" data-reveal="fade">{eyebrow}</p>}
+    <h1 data-split set:html={title} />
+    {lead && <p class="lead" data-reveal="up" data-delay="350">{lead}</p>}
+    <slot />
+  </div>
+</section>
+<style>
+  .page-hero { position: relative; overflow: hidden; padding: calc(var(--header-h) + clamp(3rem, 8vw, 6rem)) 0 clamp(3rem, 7vw, 5rem); background: var(--navy-950); color: var(--white); }
+  .page-hero .lead { color: rgb(255 255 255 / 0.75); }
+  .page-hero h1 { max-width: 24ch; font-size: clamp(2rem, 4vw, 3.1rem); text-wrap: balance; }
+  .page-hero__blob { position: absolute; width: 600px; height: 600px; right: -150px; top: -200px; border-radius: 50%; background: radial-gradient(circle, rgb(56 189 248 / 0.35), transparent 65%); animation: drift 12s ease-in-out infinite alternate; }
+  @keyframes drift { to { transform: translate(-80px, 60px); } }
+</style>

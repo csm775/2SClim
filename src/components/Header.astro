@@ -1,0 +1,115 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { nav, site } from '../data/site';
+
+/** `transparent` : header transparent sur fond sombre (hero), qui devient blanc au défilement. */
+interface Props { transparent?: boolean }
+const { transparent = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+<header class:list={['header', { 'header--transparent': transparent }]} data-header>
+  <div class="container header__inner">
+    <div class="header__logo"><Logo light={transparent} /></div>
+
+    <nav class="header__nav" aria-label="Navigation principale">
+      <ul>
+        {nav.map((item) => (
+          <li><a href={item.href} aria-current={path === item.href ? 'page' : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="header__cta">
+      <a href={site.phoneHref} class="header__phone">
+        <span><small>Appel direct</small>{site.phone}</span>
+      </a>
+      <a href="/contact" class="btn" data-magnetic>Devis gratuit</a>
+    </div>
+
+    <button class="header__burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-menu" data-burger>
+      <Icon name="menu" />
+    </button>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu" data-menu hidden>
+    <ul>
+      {nav.map((item, i) => (
+        <li style={`--i:${i}`}><a href={item.href}>{item.label}</a></li>
+      ))}
+    </ul>
+    <div class="mobile-menu__cta">
+      <a href={site.phoneHref} class="btn btn--green btn--lg"><Icon name="phone" /> {site.phone}</a>
+      <a href="/contact" class="btn btn--lg">Demander un devis</a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const burger = document.querySelector<HTMLButtonElement>('[data-burger]')!;
+  const menu = document.querySelector<HTMLElement>('[data-menu]')!;
+
+  // Header compact + fond plein après un peu de défilement
+  const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 30);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Menu mobile
+  const setOpen = (open: boolean) => {
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+    header.classList.toggle('menu-open', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (open) { menu.hidden = false; requestAnimationFrame(() => menu.classList.add('is-open')); }
+    else { menu.classList.remove('is-open'); setTimeout(() => (menu.hidden = true), 400); }
+  };
+  burger.addEventListener('click', () => setOpen(burger.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && setOpen(false));
+</script>
+
+<style>
+  .header { position: fixed; inset: 0 0 auto; z-index: 50; transition: background 0.4s, box-shadow 0.4s, color 0.4s; color: var(--navy-900); background: rgb(255 255 255 / 0.92); backdrop-filter: blur(14px); }
+  .header--transparent { background: transparent; backdrop-filter: none; color: var(--white); }
+  .header.is-scrolled { background: rgb(255 255 255 / 0.9); backdrop-filter: blur(14px); color: var(--navy-900); box-shadow: 0 6px 30px -12px rgb(11 31 58 / 0.25); }
+  .header.menu-open { background: var(--navy-950); color: var(--white); box-shadow: none; }
+  /* Le logo clair repasse en foncé quand le header devient blanc */
+  .header--transparent.is-scrolled:not(.menu-open) :global(.logo--light) { color: #0d2350; }
+  .header--transparent.is-scrolled:not(.menu-open) :global(.logo--light strong) { color: #1a6dc4; }
+  .header.menu-open :global(.logo) { color: var(--white); }
+  .header.menu-open :global(.logo strong) { color: var(--ice-500); }
+
+  .header__inner { display: flex; align-items: center; justify-content: space-between; gap: 2rem; height: var(--header-h); transition: height 0.4s var(--ease); }
+  .header.is-scrolled .header__inner { height: 64px; }
+
+  .header__nav ul { display: flex; gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
+  .header__nav a { position: relative; padding: 0.5rem 0.9rem; font-weight: 600; font-size: 0.95rem; opacity: 0.85; transition: opacity 0.2s; }
+  .header__nav a::after { content: ''; position: absolute; left: 0.9rem; right: 0.9rem; bottom: 0.15rem; height: 2px; background: var(--ice-500); border-radius: 2px; transform: scaleX(0); transform-origin: right; transition: transform 0.4s var(--ease); }
+  .header__nav a:hover, .header__nav a[aria-current='page'] { opacity: 1; }
+  .header__nav a:hover::after, .header__nav a[aria-current='page']::after { transform: scaleX(1); transform-origin: left; }
+
+  .header__cta { display: flex; align-items: center; gap: 1.25rem; }
+  .header__phone { display: flex; align-items: center; gap: 0.7rem; font-weight: 800; font-family: var(--font-head); font-size: 1.05rem; }
+  .header__phone small { display: block; font-size: 0.7rem; font-weight: 600; opacity: 0.7; font-family: var(--font-body); letter-spacing: 0.04em; text-transform: uppercase; }
+  .header__cta .btn { padding: 0.6rem 1.1rem; font-size: 0.9rem; }
+
+  .header__burger { display: none; background: none; border: 0; padding: 0.5rem; cursor: pointer; color: inherit; }
+
+  .mobile-menu { position: fixed; inset: var(--header-h) 0 0; background: var(--navy-950); padding: 2rem 1.5rem; display: flex; flex-direction: column; justify-content: space-between; opacity: 0; transition: opacity 0.4s var(--ease); }
+  .mobile-menu[hidden] { display: none; }
+  .mobile-menu:not(.is-open) { pointer-events: none; }
+  .mobile-menu.is-open { opacity: 1; }
+  .mobile-menu ul { list-style: none; margin: 0; padding: 0; }
+  .mobile-menu li { transform: translateX(-30px); opacity: 0; transition: all 0.5s var(--ease) calc(var(--i) * 60ms + 100ms); }
+  .mobile-menu.is-open li { transform: none; opacity: 1; }
+  .mobile-menu ul a { display: block; padding: 0.9rem 0; font-family: var(--font-head); font-size: 1.8rem; font-weight: 700; border-bottom: 1px solid rgb(255 255 255 / 0.08); }
+  .mobile-menu__cta { display: grid; gap: 0.75rem; }
+
+  @media (max-width: 1080px) {
+    .header__phone { display: none; }
+  }
+  @media (max-width: 900px) {
+    .header__nav, .header__cta { display: none; }
+    .header__burger { display: block; }
+  }
+</style>

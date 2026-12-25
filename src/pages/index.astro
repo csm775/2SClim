@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import Marquee from '../components/Marquee.astro';
+import ServicesGrid from '../components/ServicesGrid.astro';
+import Emergency from '../components/Emergency.astro';
+import Audiences from '../components/Audiences.astro';
+import Process from '../components/Process.astro';
+import VideoGallery from '../components/VideoGallery.astro';
+import Testimonials from '../components/Testimonials.astro';
+import Zone from '../components/Zone.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+---
+<BaseLayout>
+  <Hero />
+  <Marquee items={['Installation', 'Mise en service', 'Entretien', 'Dépannage', 'Toutes marques', 'Froid commercial', 'Île-de-France']} />
+  <ServicesGrid />
+  <Emergency />
+  <Audiences />
+  <Process />
+  <VideoGallery />
+  <Testimonials />
+  <Zone />
+  <Faq />
+  <CtaBand />
+</BaseLayout>

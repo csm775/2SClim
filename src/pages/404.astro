@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+---
+<BaseLayout title="Page introuvable">
+  <PageHero eyebrow="Erreur 404" title="Cette page a <span class='text-gradient'>pris froid</span>" lead="Elle n'existe pas ou a été déplacée.">
+    <a href="/" class="btn btn--lg" data-reveal="up" data-delay="500">Retour à l'accueil</a>
+  </PageHero>
+</BaseLayout>
