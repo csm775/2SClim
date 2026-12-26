@@ -65,11 +65,15 @@ const thanksUrl = new URL('/merci', Astro.site).toString();
           <label class="field field--full"><span>Votre message</span><textarea name="message" rows="5" placeholder="Ex. : climatiser un salon de 30 m² et une chambre, appartement au 3e étage…"></textarea></label>
         </div>
 
+        <label class="consent">
+          <input type="checkbox" name="consentement" value="Oui" required />
+          <span>J'accepte que mes coordonnées soient utilisées pour traiter ma demande de devis et me recontacter. <a href="/mentions-legales">En savoir plus</a></span>
+        </label>
+
         <button type="submit" class="btn btn--lg form__submit" data-magnetic><span data-label>Envoyer ma demande</span> <Icon name="arrow" /></button>
         <p class="form__error" role="alert" hidden>
           L'envoi n'a pas fonctionné. Réessayez dans un instant ou appelez-nous au <a href={site.phoneHref}>{site.phone}</a>.
         </p>
-        <p class="form__note">Vos informations servent uniquement à vous recontacter au sujet de votre demande.</p>
       </form>
     </div>
   </section>
@@ -129,6 +133,9 @@ const thanksUrl = new URL('/merci', Astro.site).toString();
   .field--full { grid-column: 1 / -1; }
   .field input, .field select, .field textarea { width: 100%; padding: 0.9rem 1rem; border: 1.5px solid var(--line); border-radius: 12px; background: var(--ice-50); font-weight: 400; transition: border-color 0.2s, background 0.2s, box-shadow 0.2s; }
   .field :is(input, select, textarea):focus { outline: none; border-color: var(--ice-500); background: var(--white); box-shadow: 0 0 0 4px rgb(56 189 248 / 0.15); }
+  .consent { display: flex; gap: 0.7rem; align-items: flex-start; margin-top: 1.25rem; font-size: 0.88rem; color: var(--muted); cursor: pointer; }
+  .consent input { flex: none; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--brand-blue); cursor: pointer; }
+  .consent a { color: var(--accent-text); text-decoration: underline; }
   .form__submit { width: 100%; margin-top: 1.5rem; }
   .form__error { margin: 1rem 0 0; padding: 0.8rem 1rem; border-radius: 10px; background: #fde8e8; color: #9b1c1c; font-size: 0.9rem; text-align: center; }
   .form__error a { font-weight: 700; color: inherit; text-decoration: underline; }

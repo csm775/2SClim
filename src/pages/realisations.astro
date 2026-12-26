@@ -16,8 +16,8 @@ const photos = [
 ---
 <BaseLayout title="Nos réalisations" description="Chantiers de climatisation et de froid réalisés par 2SClim en Île-de-France : crèches, logements, commerces.">
   <PageHero eyebrow="Réalisations" title="Nos chantiers, <span class='text-gradient'>en images</span>" lead="Quelques interventions récentes chez nos clients particuliers et professionnels." />
-  <VideoGallery showButton={false} />
-  <section class="section">
+  <!-- Photos juste sous le titre « Nos chantiers, en images », puis les vidéos -->
+  <section class="section section--photos">
     <div class="container">
       <div class="gallery" data-stagger="90">
         {photos.map((p, i) => (
@@ -26,9 +26,11 @@ const photos = [
       </div>
     </div>
   </section>
+  <VideoGallery showButton={false} />
   <CtaBand />
 </BaseLayout>
 <style>
+  .section--photos { padding-top: clamp(2.5rem, 5vw, 4rem); }
   .gallery { columns: 3 280px; column-gap: 1.25rem; }
   .gallery > div { break-inside: avoid; margin-bottom: 1.25rem; }
 </style>

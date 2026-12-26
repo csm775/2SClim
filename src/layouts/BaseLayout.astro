@@ -22,7 +22,7 @@ const jsonLd = {
   '@type': 'HVACBusiness',
   name: site.name,
   description: site.description,
-  telephone: '+33185400245',
+  telephone: site.phoneHref.replace('tel:', ''),
   email: site.email,
   url: Astro.site?.toString(),
   logo: new URL('/images/brand/logo-full.png', Astro.site).toString(),

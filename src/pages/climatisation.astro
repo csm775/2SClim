@@ -12,7 +12,6 @@ import { climServices, site } from '../data/site';
 const photos: Record<string, string> = {
   Installation: '/images/chantiers/clim-installation.webp',
   'Mise en service': '/images/chantiers/clim-mise-en-service.webp',
-  Entretien: '/images/chantiers/clim-entretien.webp',
   Dépannage: '/images/chantiers/clim-depannage.webp',
 };
 // TODO : textes détaillés à enrichir avec 2SClim (matériel posé, marques, délais…)
@@ -23,7 +22,7 @@ const details: Record<string, string[]> = {
   Dépannage: ['Plus de froid ou de chaud', 'Fuite de fluide ou d\'eau', 'Code erreur, bruit anormal', 'Diagnostic et réparation, toutes marques'],
 };
 ---
-<BaseLayout title="Climatisation : installation, entretien, dépannage" description="Installation, mise en service, entretien et dépannage de climatisation en Île-de-France. Mono-split et multi-split, toutes marques.">
+<BaseLayout title="Climatisation : installation, entretien, dépannage" description="Installation, mise en service, entretien et dépannage de climatisation en Île-de-France. Mono-split, multi-split et VRV, toutes marques.">
   <PageHero
     eyebrow="Climatisation"
     title="Votre climatisation, <span class='text-gradient'>de A à&nbsp;Z</span>"
@@ -39,7 +38,14 @@ const details: Record<string, string[]> = {
     <section class:list={['section', { 'section--tint': i % 2 === 1 }]}>
       <div class:list={['container', 'feature', { 'feature--rev': i % 2 === 1 }]}>
         <div data-reveal={i % 2 ? 'right' : 'left'}>
-          <Media src={photos[s.title]} placeholder={`Photo : ${s.title.toLowerCase()}`} alt={`${s.title} de climatisation par 2SClim`} />
+          {s.title === 'Entretien' ? (
+            <div class="ba">
+              <figure><Media src="/images/chantiers/entretien-avant.webp" ratio="3 / 4" alt="Filtre de climatisation encrassé, avant l'entretien" /><figcaption class="ba__tag">Avant</figcaption></figure>
+              <figure><Media src="/images/chantiers/entretien-apres.webp" ratio="3 / 4" alt="Le même filtre propre, après l'entretien" /><figcaption class="ba__tag ba__tag--after">Après</figcaption></figure>
+            </div>
+          ) : (
+            <Media src={photos[s.title]} placeholder={`Photo : ${s.title.toLowerCase()}`} alt={`${s.title} de climatisation par 2SClim`} />
+          )}
         </div>
         <div>
           <span class="feature__icon" data-reveal="zoom"><Icon name={s.icon} size={28} /></span>
@@ -48,6 +54,12 @@ const details: Record<string, string[]> = {
           <ul class="check-list" data-stagger="90">
             {details[s.title].map((d) => <li>{d}</li>)}
           </ul>
+          {s.title === 'Entretien' && (
+            <p class="feature__note" data-reveal="up">
+              <Icon name="leaf" size={20} />
+              <span>Une climatisation bien entretenue, c'est un air plus sain pour vous et vos proches, et surtout pour les plus petits.</span>
+            </p>
+          )}
         </div>
       </div>
     </section>
@@ -61,5 +73,11 @@ const details: Record<string, string[]> = {
   .feature { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
   .feature--rev > :first-child { order: 2; }
   .feature__icon { display: inline-grid; place-items: center; width: 60px; height: 60px; border-radius: 16px; background: var(--navy-900); color: var(--ice-400); margin-bottom: 1.25rem; }
+  .ba { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+  .ba figure { position: relative; margin: 0; }
+  .ba__tag { position: absolute; top: 0.9rem; left: 0.9rem; padding: 0.3rem 0.75rem; border-radius: 8px; background: rgb(6 18 36 / 0.8); color: var(--white); font-family: var(--font-head); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.04em; backdrop-filter: blur(4px); }
+  .ba__tag--after { background: var(--brand-green); }
+  .feature__note { display: flex; gap: 0.75rem; align-items: flex-start; margin: 1.5rem 0 0; padding: 1rem 1.2rem; border-radius: 12px; background: #eaf6e6; color: #1f4d20; font-weight: 600; }
+  .feature__note :global(svg) { flex: none; color: var(--brand-green); margin-top: 2px; }
   @media (max-width: 860px) { .feature { grid-template-columns: 1fr; } .feature--rev > :first-child { order: 0; } }
 </style>

@@ -8,7 +8,7 @@ const { showButton = true } = Astro.props;
 ---
 <section class="section section--dark">
   <div class="container">
-    <SectionHead eyebrow="Réalisations" title="Nos chantiers <span class='text-gradient'>en vidéo</span>" lead="Des interventions réelles, filmées sur le terrain." />
+    <SectionHead eyebrow="Réalisations" title="Nos chantiers <span class='text-gradient'>en vidéo</span>" lead="Des interventions filmées sur le terrain." />
     <div class="videos" data-carousel>
       {videos.map((v, i) => (
         <figure class="video" data-reveal={i === 0 ? 'left' : i === 2 ? 'right' : 'up'} data-delay={String(i * 120)}>

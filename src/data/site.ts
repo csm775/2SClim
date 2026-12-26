@@ -8,8 +8,8 @@ export const site = {
   tagline: 'Frigoriste & climatisation en Île-de-France',
   description:
     "2SClim installe, entretient et dépanne votre climatisation en Île-de-France. Particuliers et professionnels, toutes marques. Devis clair, intervention rapide.",
-  phone: '01 85 40 02 45',
-  phoneHref: 'tel:+33185400245',
+  phone: '01 85 40 04 45',
+  phoneHref: 'tel:+33185400445',
   email: 'contact@2sclim.fr',
   zone: 'Île-de-France',
   // TODO : à compléter quand on les aura (servent à la fiche Google et au SEO local)
@@ -53,16 +53,16 @@ export const process = [
   { title: 'Vous appelez ou écrivez', text: 'Vous décrivez votre besoin en 2 minutes, par téléphone ou via le formulaire.' },
   { title: 'Visite & diagnostic', text: 'Un frigoriste passe chez vous, regarde la configuration et vous conseille.' },
   { title: 'Devis clair', text: 'Un prix détaillé, sans surprise. Vous décidez sans pression.' },
-  { title: 'Intervention soignée', text: 'Pose propre, mise en service, explications. Puis on reste votre contact.' },
+  { title: 'Intervention soignée', text: 'Pose propre, mise en service et prise en main expliquée. Ensuite, nous restons votre interlocuteur pour l\'entretien et le suivi.' },
 ];
 
 export const videos = [
   // `src` : mettre le chemin du fichier dans /public/videos/ quand il sera disponible
   // `poster` : image affichée avant la lecture (/public/images/)
   // 3 vidéos du chantier de la crèche. TODO : ajouter une vidéo mono-split et une de ballon si le client en fournit.
-  { title: '3 climatisations dans une crèche', tag: 'Professionnel', src: '/videos/creche-resultat.mp4', poster: '/images/chantiers/creche-resultat-poster.webp' },
-  { title: 'Crèche : visite de l\'installation', tag: 'Professionnel', src: '/videos/creche-visite.mp4', poster: '/images/chantiers/creche-visite-poster.webp' },
-  { title: 'Crèche : le chantier en cours', tag: 'Professionnel', src: '/videos/creche-chantier.mp4', poster: '/images/chantiers/creche-chantier-poster.webp' },
+  { title: 'Crèche – fin de chantier', tag: 'Professionnel', src: '/videos/creche-resultat.mp4', poster: '/images/chantiers/creche-resultat-poster.webp' },
+  { title: 'Crèche – chantier en cours', tag: 'Professionnel', src: '/videos/creche-visite.mp4', poster: '/images/chantiers/creche-visite-poster.webp' },
+  { title: 'Crèche – chantier en cours', tag: 'Professionnel', src: '/videos/creche-chantier.mp4', poster: '/images/chantiers/creche-chantier-poster.webp' },
 ];
 
 /** Vrais avis clients uniquement (ex. Google). Tant que la liste est vide, la section ne s'affiche pas. */
@@ -80,7 +80,7 @@ export const faq: { q: string; a: string; link?: { href: string; text: string } 
   },
   {
     q: 'Intervenez-vous en urgence ?',
-    a: 'Oui. En cas de panne, appelez directement le 01 85 40 02 45 pour organiser une intervention.',
+    a: `Oui. En cas de panne, appelez directement le ${site.phone} pour organiser une intervention.`,
   },
   {
     q: 'Êtes-vous habilité à manipuler les fluides frigorigènes ?',
