@@ -1,6 +1,6 @@
-# Met le site en ligne sur l'hébergement OVH à chaque envoi sur la branche main.
-# Identifiants FTP à enregistrer dans GitHub : Settings > Secrets and variables > Actions
-#   FTP_SERVER   ex. ftp.cluster121.hosting.ovh.net
+# Met le site en ligne sur l'hébergement OVH (SFTP chiffré) à chaque envoi sur la branche main.
+# Identifiants à enregistrer dans GitHub : Settings > Secrets and variables > Actions
+#   FTP_SERVER   ftp.cluster121.hosting.ovh.net
 #   FTP_USERNAME identifiant FTP OVH
 #   FTP_PASSWORD mot de passe FTP OVH
 name: Mise en ligne OVH
@@ -28,12 +28,17 @@ jobs:
       - run: npm ci
       - run: npm run build
 
-      - name: Envoi FTP vers OVH (dossier www)
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          local-dir: ./dist/
-          server-dir: ./www/
+      - name: Installation de lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Envoi SFTP vers OVH (dossier www)
+        env:
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+        run: |
+          lftp --env-password -u "$FTP_USERNAME" "sftp://$FTP_SERVER" -e "
+            set sftp:auto-confirm yes;
+            set net:max-retries 3;
+            mirror --reverse --delete --verbose=1 --parallel=4 dist/ www/;
+            quit"
