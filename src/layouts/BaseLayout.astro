@@ -11,8 +11,10 @@ interface Props {
   /** Header transparent par-dessus un hero sombre (toutes les pages sauf celles sans hero, ex. mentions légales) */
   transparentHeader?: boolean;
   image?: string;
+  /** Page à ne pas faire apparaître dans Google (ex. merci, 404) */
+  noindex?: boolean;
 }
-const { title, description = site.description, transparentHeader = true, image = '/images/og-default.jpg' } = Astro.props;
+const { title, description = site.description, transparentHeader = true, image = '/images/og-default.jpg', noindex = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} · ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
@@ -39,6 +41,8 @@ const jsonLd = {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="sitemap" href="/sitemap.xml" />
     <link rel="icon" type="image/png" href="/favicon-64.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#0b1f3a" />
